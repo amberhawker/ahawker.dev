@@ -7,8 +7,8 @@ const flowers: Flower[] = [
 ];
 ---
 <div class="garden" data-garden>
-  <div class="garden-heading"><span><span class="garden-light" aria-hidden="true"></span> A little room to grow</span><button class="garden-weather" type="button" aria-label="Switch garden to nighttime" aria-pressed="false" data-weather hidden><span aria-hidden="true">☼</span> <span data-weather-label>Daydream</span></button></div>
-  <button class="garden-scene" type="button" aria-label="Plant a flower in your garden" data-plant disabled>
+  <div class="garden-heading"><span><span class="garden-light" aria-hidden="true"></span> A little room to grow</span><button class="garden-weather" type="button" aria-label="Daydream: switch garden to nighttime" aria-pressed="false" data-weather hidden><span aria-hidden="true">☼</span> <span data-weather-label>Daydream</span></button></div>
+  <button class="garden-scene" type="button" aria-label="click anywhere to plant a little joy" data-plant disabled>
     <svg viewBox="0 0 520 510" fill="none" role="img" aria-label="A sunny garden of coral, yellow and cream flowers">
       <defs><pattern id="garden-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="currentColor" opacity=".08"/></pattern></defs>
       <path class="garden-sky" fill="#f5e8ba" d="M0 0H520V510H0z"/>
@@ -43,7 +43,7 @@ const flowers: Flower[] = [
     root.dataset.night = String(garden.night);
     root.querySelector('[data-planted-flowers]')!.innerHTML = garden.flowers.map(flowerSVG).join('');
     weather.setAttribute('aria-pressed', String(garden.night));
-    weather.setAttribute('aria-label', garden.night ? 'Switch garden to daytime' : 'Switch garden to nighttime');
+    weather.setAttribute('aria-label', garden.night ? 'Stargazing: switch garden to daytime' : 'Daydream: switch garden to nighttime');
     root.querySelector('[data-weather-label]')!.textContent = garden.night ? 'Stargazing' : 'Daydream';
     root.querySelector('svg')!.setAttribute('aria-label', garden.night ? 'A moonlit flower garden' : 'A sunny flower garden');
     if (save && canSave) { try { localStorage.setItem(GARDEN_KEY, JSON.stringify(garden)); } catch { canSave = false; } }
