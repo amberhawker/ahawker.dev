@@ -20,7 +20,7 @@ const nopes = [
     'if you want access: one million dollars, mr powers...'
 ];
 const errorText =
-    error === 'password' ? nopes[Math.floor(Math.random() * nopes.length)]
+    error === 'password' ? `Incorrect password. ${nopes[Math.floor(Math.random() * nopes.length)]}`
     : error === 'rate' ? 'whoa, too many guesses. chill out for a min.'
     : error === 'config' ? 'oops! i forgot to set a password :P.'
     : null;
@@ -86,19 +86,21 @@ const unlockedArt = String.raw`
                     </div>
                     <input type="hidden" name="next" value={next} />
                     <div class="flex w-full max-w-md flex-wrap gap-3">
-                        <label for="blog-password" class="sr-only">password</label>
+                        <label for="blog-password" class="w-full text-left text-sm text-blush">Password</label>
                         <input
                             id="blog-password"
                             name="password"
                             type="password"
                             autofocus
                             autocomplete="current-password"
+                            aria-invalid={error === 'password' ? 'true' : undefined}
+                            aria-describedby={errorText ? 'login-error' : undefined}
                             placeholder="epic password"
-                            class="min-w-0 flex-1 rounded border-2 border-blush/30 bg-term-2 px-3 py-2 text-blush caret-mint outline-none placeholder:text-blush/35 focus:border-mint"
+                            class="min-w-0 flex-1 rounded border-2 border-blush/30 bg-term-2 px-3 py-2 text-blush caret-mint outline-none placeholder:text-blush/70 focus:border-mint"
                         />
                         <button type="submit" class="btn btn-tactile bg-mint text-ink">let me in</button>
                     </div>
-                    {errorText && <p class="text-sm text-rose" role="alert">{errorText}</p>}
+                    {errorText && <p id="login-error" class="text-sm text-rose" role="alert">{errorText}</p>}
                 </form>
             )}
         </div>
