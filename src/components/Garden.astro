@@ -1,0 +1,109 @@
+---
+import { flowerSVG, type Flower } from '../lib/garden';
+const flowers: Flower[] = [
+  { x: 82, y: 326, color: 0, size: 1.05 }, { x: 176, y: 275, color: 2, size: 1.1 },
+  { x: 278, y: 352, color: 1, size: .9 }, { x: 381, y: 292, color: 3, size: 1.1 },
+  { x: 453, y: 374, color: 2, size: .65 }, { x: 142, y: 413, color: 4, size: .65 },
+];
+---
+<div class="garden" data-garden>
+  <div class="garden-heading"><span><span class="garden-light" aria-hidden="true"></span> A little room to grow</span><button class="garden-weather" type="button" aria-label="Daydream: switch garden to nighttime" aria-pressed="false" data-weather hidden><span aria-hidden="true">☼</span> <span data-weather-label>Daydream</span></button></div>
+  <button class="garden-scene" type="button" aria-label="click anywhere to plant a little joy" data-plant disabled>
+    <svg viewBox="0 0 520 510" fill="none" role="img" aria-label="A sunny garden of coral, yellow and cream flowers">
+      <defs><pattern id="garden-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="currentColor" opacity=".08"/></pattern></defs>
+      <path class="garden-sky" fill="#f5e8ba" d="M0 0H520V510H0z"/>
+      <path fill="url(#garden-dots)" d="M0 0H520V510H0z"/>
+      <g class="garden-sun" transform="translate(401 99)"><g stroke="#c7903f" stroke-width="2.5" stroke-linecap="round">{Array.from({length: 12}, (_, i) => <path d="M0-43V-51" transform={`rotate(${i * 30})`}/>)}</g><circle r="31" fill="#efbd62"/><path d="M-11 2v3M10 2v3M-5 12q5 5 10 0" stroke="#856136" stroke-width="2" stroke-linecap="round"/></g>
+      <g class="garden-moon" transform="translate(401 99)"><path d="M18-32a37 37 0 1 0 19 54A34 34 0 0 1 18-32" fill="#f4dfa0"/><path d="M-233-25v12m-6-6h12M-91 33v8m-4-4h8M-29-51v8m-4-4h8" stroke="#f4dfa0" stroke-width="2" stroke-linecap="round"/></g>
+      <g class="garden-clouds" stroke="#b5ad87" stroke-width="1.5" stroke-linecap="round" opacity=".6"><path d="M54 111h66M68 121h37M232 167h55M245 177h20"/></g>
+      <path d="M0 425Q88 371 178 412T354 399T520 405V510H0Z" fill="#c6d1a1"/>
+      <path d="M0 470Q115 420 240 460T520 448V510H0Z" fill="#a8bb8d"/>
+      <g data-seed-flowers set:html={flowers.map(flowerSVG).join('')}/>
+      <g data-planted-flowers/>
+      <g class="garden-butterfly" transform="translate(275 220)"><path d="M0 0C-37-40-35 18-2 12C25-32 37 12 0 15" fill="#c86b47"/><path d="m-1 2 1 18" stroke="#6e5338" stroke-width="3" stroke-linecap="round"/></g>
+      <path d="M29 486l3-14 5 14m308-12 5-17 6 17m122 16 5-16 6 16" stroke="#62845c" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span class="garden-invitation" data-invitation hidden>click anywhere to plant a little joy <span aria-hidden="true">↙</span></span>
+  </button>
+  <div class="garden-tools" data-garden-tools hidden><p data-garden-status role="status" aria-live="polite">A tiny garden. Just for you.</p><button type="button" data-reset disabled>Start fresh <span aria-hidden="true">↺</span></button></div>
+  <noscript><p class="garden-noscript">A little garden to brighten your visit. Enable JavaScript to plant your own flowers.</p></noscript>
+</div>
+<script>
+  import { addFlower, flowerSVG, GARDEN_KEY, readGarden, MAX_FLOWERS } from '../lib/garden';
+  const root = document.querySelector<HTMLElement>('[data-garden]')!;
+  const plant = root.querySelector<HTMLButtonElement>('[data-plant]')!;
+  const weather = root.querySelector<HTMLButtonElement>('[data-weather]')!;
+  const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+  const status = root.querySelector<HTMLElement>('[data-garden-status]')!;
+  let stored: string | null = null;
+  let canSave = true;
+  try { stored = localStorage.getItem(GARDEN_KEY); } catch { canSave = false; }
+  let garden = readGarden(stored);
+  function render(save = true) {
+    root.dataset.night = String(garden.night);
+    root.querySelector('[data-planted-flowers]')!.innerHTML = garden.flowers.map(flowerSVG).join('');
+    weather.setAttribute('aria-pressed', String(garden.night));
+    weather.setAttribute('aria-label', garden.night ? 'Stargazing: switch garden to daytime' : 'Daydream: switch garden to nighttime');
+    root.querySelector('[data-weather-label]')!.textContent = garden.night ? 'Stargazing' : 'Daydream';
+    root.querySelector('svg')!.setAttribute('aria-label', garden.night ? 'A moonlit flower garden' : 'A sunny flower garden');
+    if (save && canSave) { try { localStorage.setItem(GARDEN_KEY, JSON.stringify(garden)); } catch { canSave = false; } }
+    const count = garden.flowers.length;
+    status.textContent = count ? `${count} little ${count === 1 ? 'flower' : 'flowers'}. ${canSave ? 'Saved on this device.' : 'Yours for this visit.'}${count === MAX_FLOWERS ? ' New blooms replace the oldest.' : ''}` : 'A tiny garden. Just for you.';
+    reset.disabled = count === 0;
+  }
+  render(false);
+  // Another open tab may have planted flowers or reset the garden.
+  window.addEventListener('storage', (event) => {
+    if (event.key === GARDEN_KEY || event.key === null) {
+      garden = readGarden(event.newValue);
+      render(false);
+    }
+  });
+  plant.disabled = false;
+  weather.hidden = false;
+  root.querySelector<HTMLElement>('[data-garden-tools]')!.hidden = false;
+  root.querySelector<HTMLElement>('[data-invitation]')!.hidden = false;
+  plant.addEventListener('click', (event) => {
+    const bounds = plant.getBoundingClientRect();
+    // Keyboard and assistive-tech activations have no pointer coordinates.
+    const x = event.detail === 0 ? 55 + Math.random() * 410 : (event.clientX - bounds.left) / bounds.width * 520;
+    const y = event.detail === 0 ? 240 + Math.random() * 200 : (event.clientY - bounds.top) / bounds.height * 510;
+    garden = addFlower(garden, x, y);
+    render();
+  });
+  weather.addEventListener('click', () => { garden = { ...garden, night: !garden.night }; render(); });
+  reset.addEventListener('click', () => { garden = { ...garden, flowers: [] }; render(); });
+</script>
+<style>
+  .garden { width: 100%; position: relative; }
+  .garden-heading { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-size: 12px; margin-bottom: 10px; gap: 10px; }
+  .garden-heading > span { display: flex; align-items: center; gap: 7px; }
+  .garden-light { width: 6px; height: 6px; background: #527356; border-radius: 50%; }
+  .garden-weather { display: flex; gap: 7px; align-items: center; border: 1px solid #d1d2bf; padding: 0 12px; height: 38px; border-radius: 100px; transition: background .2s; }
+  .garden-weather:hover { background: #f2ead4; }
+  .garden-weather > span:first-child { font-size: 22px; line-height: 1; }
+  .garden-scene { display: block; width: 100%; padding: 0; position: relative; border-radius: 46% 46% 8px 8px; overflow: hidden; cursor: crosshair; color: #303a32; border: 1px solid #d0c7a6; background: #f5e8ba; isolation: isolate; }
+  .garden-scene:disabled { cursor: default; }
+  .garden-scene svg { width: 100%; height: auto; display: block; pointer-events: none; }
+  .garden-invitation { position: absolute; top: 36%; left: 4%; width: 92%; font-family: var(--font-header); font-size: clamp(12px, 1.35vw, 17px); color: #6c6243; }
+  .garden-invitation span { display: block; margin: 5px 0 0 50px; font-family: sans-serif; font-size: 24px; }
+  .garden-tools { display: flex; justify-content: space-between; align-items: center; font-size: 11px; gap: 12px; color: #61695e; margin-top: 7px; min-height: 44px; }
+  .garden-tools p { max-width: 70%; }
+  .garden-tools button { min-height: 44px; flex-shrink: 0; text-decoration: underline; text-underline-offset: 3px; }
+  .garden-tools button:disabled { opacity: .5; cursor: default; text-decoration: none; }
+  .garden-noscript { padding-top: 12px; font-size: 13px; }
+  .garden-sky { transition: fill .6s; }
+  .garden-moon { opacity: 0; }
+  .garden-sun, .garden-moon { transition: opacity .4s; }
+  [data-night="true"] .garden-sky { fill: #2f4c4b; }
+  [data-night="true"] .garden-sun { opacity: 0; }
+  [data-night="true"] .garden-moon { opacity: 1; }
+  [data-night="true"] .garden-invitation { color: #f3e4b5; }
+  [data-night="true"] .garden-clouds { opacity: .15; }
+  .garden-butterfly { transform-origin: 275px 220px; animation: flutter 5s ease-in-out infinite; }
+  @keyframes flutter { 0%, 100% { translate: 0 0; } 50% { translate: 9px -9px; } }
+  .garden :global([data-planted-flowers] .flower-bloom) { transform-origin: 0 112px; animation: grow .55s cubic-bezier(.2,.8,.3,1.2) both; }
+  @keyframes grow { from { scale: .05; } to { scale: 1; } }
+  [hidden] { display: none !important; }
+  @media(max-width: 640px) { .garden-heading { font-size: 11px; } .garden-invitation { font-size: 14px; } }
+</style>
