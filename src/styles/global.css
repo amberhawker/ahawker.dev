@@ -66,6 +66,7 @@ a { text-underline-offset: 5px; }
 .window-dots span:first-child { background: #d88970; }
 .window-dots span:nth-child(2) { background: #dfc46c; }
 .window-term { background: var(--color-term); color: var(--color-blush); }
+.term-page > main { background: var(--color-term); color: var(--color-blush); border-radius: 18px; margin-top: 24px; }
 .prompt-user { color: var(--color-mint); }
 .prompt-path { color: var(--color-rose); }
 .btn-tactile { border: 1px solid var(--color-ink) !important; box-shadow: none !important; transition: transform .2s ease !important; }
