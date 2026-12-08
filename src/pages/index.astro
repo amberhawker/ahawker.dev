@@ -82,9 +82,9 @@ const otherProjects = [
   .mesh-visual { background: #dce8e3; }
   .git-visual { background: #f1dcd4; }
   .visual-label { position: absolute; left: 24px; top: 23px; font-size: 11px; color: #3f6057; }
-  .mesh-screens { position: absolute; inset: 71px 28px 24px; }
-  .mesh-screens img { width: 100%; border: 1px solid #5e8079; border-radius: 3px; box-shadow: 0 10px 18px #31554b12; transition: transform .4s; }
-  .mesh-screens .mesh-draw { position: absolute; right: 0; bottom: 0; width: 78%; margin: 0; }
+  .mesh-screens { position: absolute; inset: 71px 28px 24px; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .mesh-screens img { height: 100%; width: auto; max-width: 100%; min-height: 0; object-fit: contain; justify-self: start; border: 1px solid #5e8079; border-radius: 3px; box-shadow: 0 10px 18px #31554b12; transition: transform .4s; }
+  .mesh-screens .mesh-draw { justify-self: end; }
   .home-project:hover .mesh-screens img { transform: translateY(-3px); }
   .git-visual > img { width: 82%; position: absolute; top: 90px; left: 9%; mix-blend-mode: multiply; transition: transform .4s; }
   .home-project:hover .git-visual > img { transform: scale(1.025); }
