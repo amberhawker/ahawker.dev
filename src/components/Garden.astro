@@ -52,6 +52,13 @@ const flowers: Flower[] = [
     reset.disabled = count === 0;
   }
   render(false);
+  // Another open tab may have planted flowers or reset the garden.
+  window.addEventListener('storage', (event) => {
+    if (event.key === GARDEN_KEY || event.key === null) {
+      garden = readGarden(event.newValue);
+      render(false);
+    }
+  });
   plant.disabled = false;
   weather.hidden = false;
   root.querySelector<HTMLElement>('[data-garden-tools]')!.hidden = false;
