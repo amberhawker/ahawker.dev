@@ -1,184 +1,168 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Window from '../components/Window.astro';
-import Terminal from '../components/Terminal.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import { getCollection } from 'astro:content';
-import { profile, education, stack, links } from '../data/site';
+import Garden from '../components/Garden.astro';
+import { getEntry } from 'astro:content';
+import { profile } from '../data/site';
 
-const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
-const projects = (await getCollection('projects')).sort(
-	(a, b) => a.data.order - b.data.order || b.data.year - a.data.year || a.id.localeCompare(b.id),
-);
-const featured = projects.filter((project) => project.data.featured);
-const others = projects.filter((project) => !project.data.featured);
-
-const shortcuts = [
-	{ label: 'about.txt', run: 'cat about.txt', icon: 'file' },
-	{ label: 'projects/', run: 'ls projects', icon: 'folder' },
-	{ label: 'stack.json', run: 'stack', icon: 'file' },
-	{ label: 'contact.sh', run: './contact.sh', icon: 'exe' },
+const mesh = (await getEntry('projects', 'mesh-sketch'))!;
+const git = (await getEntry('projects', 'girls-in-tech'))!;
+const otherProjects = [
+  { id: 'okmr-auv', title: 'Robots, but underwater', category: 'Robotics', text: 'Autonomy software for UBC Okanagan Marine Robotics.', icon: '≈' },
+  { id: 'dupe-blaster', title: 'A home for family memories', category: 'Tooling', text: 'Finding duplicate scans in a lifetime of family photos.', icon: '▧' },
+  { id: 'proxmox-homelab', title: 'The homelab rabbit hole', category: 'Infrastructure', text: 'Networks, servers, and a very hands-on way to learn.', icon: '⌘' },
 ];
 ---
+<Layout description="Hi, I'm Amber Hawker. I build software, work on underwater robots, and care about the people behind it all. Come have a look around.">
+  <section class="home-hero" aria-labelledby="intro-title">
+    <div class="hero-copy" data-enter>
+      <p class="eyebrow"><span class="location-pin" aria-hidden="true"><svg viewBox="0 0 16 20" fill="none"><path d="M14 8c0 5-6 10-6 10S2 13 2 8a6 6 0 1 1 12 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg></span> {profile.base} <span class="eyebrow-divider">/</span> {profile.pronouns}</p>
+      <h1 id="intro-title">hi, i'm<br/><span>amber<span class="hello-star" aria-hidden="true">✳</span></span></h1>
+      <p class="hero-description">I build software, work on underwater robots, and care about the people behind it all.</p>
+      <div class="hero-actions"><a href="#selected-work" class="pill-button">Explore my work <span aria-hidden="true">↘</span></a><a href="/about" class="text-link">A bit about me <span aria-hidden="true">↗</span></a></div>
+      <p class="hero-footnote"><span aria-hidden="true">↳</span> glad you wandered in.</p>
+    </div>
+    <div class="hero-garden"><Garden /></div>
+    <a class="scroll-note" href="#selected-work"><span aria-hidden="true">↓</span> A few things I've been making</a>
+  </section>
 
-<Layout>
-	<!-- Hero -->
-	<section class="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:py-20">
-		<div>
-			<p class="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-paper px-3 py-1 text-xs font-bold shadow-[2px_2px_0_var(--color-ink)]">
-				<span class="h-2 w-2 animate-pulse rounded-full bg-mint ring-1 ring-ink"></span>
-				{profile.base} · {profile.pronouns}
-			</p>
-			<h1 class="hero-title mt-5 text-5xl leading-none font-bold tracking-tight sm:text-7xl">{profile.name}</h1>
-			<p class="mt-4 text-sm text-ink/85">{profile.roles.join(' / ').toLowerCase()}</p>
-			<p class="mt-6 max-w-xl text-base leading-relaxed sm:text-lg">{profile.tagline}</p>
+  <section id="selected-work" class="work-section" aria-labelledby="work-title">
+    <div class="section-heading"><div><p class="eyebrow">01 / SELECTED WORK</p><h2 id="work-title">Made with curiosity<span>.</span></h2></div><a href="/projects" class="text-link">All projects <span aria-hidden="true">↗</span></a></div>
+    <div class="project-pair">
+      <a href={`/projects/${mesh.id}`} class="home-project mesh-project">
+        <div class="project-visual mesh-visual"><span class="visual-label">a little less scrolling, a little more drawing</span><div class="mesh-screens"><img src="/assets/projects/meshsketch/home.png" alt="Mesh Sketch's pixel-art home screen with nearby peers and drawing controls" width="1200" height="500" loading="lazy"/><img class="mesh-draw" src="/assets/projects/meshsketch/draw.png" alt="Mesh Sketch drawing canvas" width="1200" height="500" loading="lazy"/></div></div>
+        <div class="project-caption"><div><p class="project-category">A HACKATHON & A BIT OF NOSTALGIA</p><h3>{mesh.data.title}</h3><p>Pictochat energy. Peer-to-peer sketches. No internet needed.</p></div><span class="project-arrow" aria-hidden="true">↗</span></div>
+        <p class="project-tags">Flutter <span>·</span> P2P networking <span>·</span> 2026</p>
+      </a>
+      <a href={`/projects/${git.id}`} class="home-project git-project">
+        <div class="project-visual git-visual"><span class="visual-label">built for the people building what's next</span><img src="/assets/projects/git/git2.png" alt="UBC Okanagan Girls in Tech ACM-W student chapter logo" width="1200" height="500" loading="lazy"/><div class="git-sticker" aria-hidden="true">for the<br/>girls in tech <span>↗</span></div></div>
+        <div class="project-caption"><div><p class="project-category">COMMUNITY, MEET CODE</p><h3>Girls in Tech UBCO</h3><p>A home on the web for our campus community.</p></div><span class="project-arrow" aria-hidden="true">↗</span></div>
+        <p class="project-tags">Astro <span>·</span> Design & development <span>·</span> 2026</p>
+      </a>
+    </div>
+    <div class="rabbit-holes"><p class="eyebrow">OTHER RABBIT HOLES</p>{otherProjects.map((project, i) => <a href={`/projects/${project.id}`} class="rabbit-row"><span class="rabbit-number">0{i + 1}</span><div><h3>{project.title}</h3><p>{project.text}</p></div><span class="rabbit-category">{project.category}</span><span class="rabbit-arrow" aria-hidden="true">↗</span></a>)}</div>
+  </section>
 
-			<div class="mt-8 flex flex-wrap gap-3">
-				<a href="/projects" class="btn btn-tactile bg-ink text-blush">ls ~/projects</a>
-				<a href="/contact" class="btn btn-tactile bg-paper text-ink">./contact.sh</a>
-			</div>
-
-			<ul class="mt-10 flex flex-wrap gap-3 sm:gap-5" aria-label="Terminal shortcuts">
-				{shortcuts.map((s) => (
-					<li>
-						<a href={`#${s.label.replace(/\W.*$/, '')}`} data-run={s.run} class="group flex w-20 flex-col items-center gap-1.5 text-center" title={`run: ${s.run}`}>
-							<span class="flex h-12 w-12 items-center justify-center rounded-lg border border-ink/25 bg-paper/70 transition-all group-hover:-translate-y-1 group-hover:border-ink group-hover:bg-white group-hover:shadow-[2px_2px_0_var(--color-ink)]">
-								{s.icon === 'folder' && (
-									<svg class="h-8 w-8" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 11h11l3 4h16v18H5V11Z" fill="#FBB5B0" stroke="#3D080C" stroke-width="2" stroke-linejoin="round" /><path d="M5 17h30" stroke="#3D080C" stroke-width="2" /></svg>
-								)}
-								{s.icon === 'file' && (
-									<svg class="h-8 w-8" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M8 4h17l8 8v24H8V4Z" fill="#FFF6F4" stroke="#3D080C" stroke-width="2" stroke-linejoin="round" /><path d="M25 4v8h8" fill="#FBB5B0" stroke="#3D080C" stroke-width="2" stroke-linejoin="round" /><path d="M13 18h13M13 23h15M13 28h8" stroke="#3D080C" stroke-width="2" stroke-linecap="round" /></svg>
-								)}
-								{s.icon === 'exe' && (
-									<svg class="h-8 w-8" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="2" fill="#3D080C" stroke="#3D080C" stroke-width="2" /><path d="M12 17l4 3-4 3" stroke="#4EF2BB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M18 23h7" stroke="#FFD9D6" stroke-width="2" stroke-linecap="round" /></svg>
-								)}
-							</span>
-							<span class="rounded px-1 text-xs font-bold group-hover:bg-ink group-hover:text-blush">{s.label}</span>
-						</a>
-					</li>
-				))}
-			</ul>
-		</div>
-
-		<Terminal />
-	</section>
-
-	<div class="flex flex-col gap-14">
-		<!-- About -->
-		<Window id="about" title="about.txt — less" command="cat about.txt">
-			<div class="grid gap-8 md:grid-cols-[1fr_16rem]">
-				<div class="flex flex-col gap-4 leading-relaxed">
-					<h2 class="text-3xl font-bold sm:text-4xl">About</h2>
-					{profile.about.map((p) => <p>{p}</p>)}
-				</div>
-				<dl class="self-start rounded-md border-2 border-ink bg-blush/60 p-4 text-xs leading-6">
-					<dt class="font-bold text-hot">BASE</dt>
-					<dd>{profile.base}</dd>
-					<dt class="mt-3 font-bold text-hot">STUDYING</dt>
-					<dd>{education.program}, {education.school}</dd>
-					<dt class="mt-3 font-bold text-hot">FOCUS</dt>
-					<dd>{profile.focus.join(' / ')}</dd>
-					<dt class="mt-3 font-bold text-hot">PRONOUNS</dt>
-					<dd>{profile.pronouns}</dd>
-				</dl>
-			</div>
-			<p class="mt-6 text-right text-sm"><a href="/about" class="text-hot underline">more about me →</a></p>
-		</Window>
-
-		<!-- Experience -->
-		<Window id="experience" title="experience.log — tail" command="cat experience.log" term>
-			<h2 class="mb-6 text-3xl font-bold text-blush sm:text-4xl">Experience</h2>
-			<ol class="flex flex-col gap-8 border-l border-blush/25 pl-5">
-				{experience.map(({ id, data: role }) => (
-					<li class="relative">
-						<span class="absolute top-1.5 -left-[1.6rem] h-2.5 w-2.5 rounded-full bg-mint" aria-hidden="true"></span>
-						<h3 class="text-xl font-bold text-blush">
-							<a href={`/experience#${id}`} class="hover:text-mint">{role.title}</a> <span class="font-body text-sm font-normal text-rose">@ {role.org}</span>
-						</h3>
-						<p class="mt-2 max-w-3xl text-sm leading-relaxed text-blush/80">{role.summary}</p>
-						<p class="mt-3 text-xs text-mint/90">{role.stack.join(' · ')}</p>
-					</li>
-				))}
-				<li class="relative">
-					<span class="absolute top-1.5 -left-[1.6rem] h-2.5 w-2.5 rounded-full bg-rose" aria-hidden="true"></span>
-					<h3 class="text-xl font-bold text-blush">
-						Student <span class="font-body text-sm font-normal text-rose">@ {education.school}</span>
-					</h3>
-					<p class="mt-2 text-sm text-blush/80">{education.program}</p>
-					<ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-blush/80">
-						{education.honours.map((honour) => <li>{honour}</li>)}
-					</ul>
-				</li>
-			</ol>
-			<p class="mt-6 text-right text-sm"><a href="/experience" class="text-mint underline">full experience log →</a></p>
-		</Window>
-
-		<!-- Projects -->
-		<section id="projects" class="flex flex-col gap-6">
-			<div data-reveal>
-				<p class="text-sm"><span class="font-bold text-hot">amber@ahawker.dev</span>:<span class="text-ink/70">~</span>$ ls ~/projects --featured</p>
-				<h2 class="mt-2 text-3xl font-bold sm:text-4xl">Projects</h2>
-			</div>
-			<div class="flex flex-col gap-8 lg:hidden">
-				{featured.map((project, i) => (
-					<ProjectCard project={project} wide={i === 0} />
-				))}
-			</div>
-			<div class="hidden lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
-				<ProjectCard project={featured[0]} wide class="lg:col-span-2" />
-				{[0, 1].map((col) => (
-					<div class="flex flex-col gap-8">
-						{featured.slice(1).filter((_, i) => i % 2 === col).map((project) => (
-							<ProjectCard project={project} />
-						))}
-					</div>
-				))}
-			</div>
-
-			<Window title="~/projects — ls -la" command="ls -la ~/projects --all" term class="mt-4">
-				<ul class="flex flex-col divide-y divide-blush/10 text-sm">
-					{others.map((project) => (
-						<li class="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[9rem_12rem_1fr]">
-							<span class="text-blush/45">drwxr-xr-x {project.data.year}</span>
-							<a href={`/projects/${project.id}`} class="font-bold text-mint hover:underline">{project.id}/</a>
-							<span class="text-blush/80">{project.data.shortDescription}</span>
-						</li>
-					))}
-				</ul>
-				<p class="mt-5 text-xs text-blush/55">
-					<a href="/projects" class="text-mint underline">all projects with filters →</a> · more on <a href="https://github.com/amberhawker" class="text-rose underline" target="_blank" rel="noopener">github.com/amberhawker ↗</a>
-				</p>
-			</Window>
-		</section>
-
-		<!-- Stack -->
-		<Window id="stack" title="stack.json — vim" command="cat stack.json" term>
-			<h2 class="mb-5 text-3xl font-bold text-blush sm:text-4xl">Stack</h2>
-			<pre class="overflow-x-auto text-sm leading-7"><code>{'{'}
-{stack.map((g, i) => (
-<span>  <span class="text-rose">"{g.group}"</span>: [{g.items.map((item, j) => <span><span class="text-mint">"{item.name}"</span>{j < g.items.length - 1 && ', '}</span>)}]{i < stack.length - 1 && ','}
-</span>))}{'}'}</code></pre>
-			<p class="mt-6 text-right text-sm"><a href="/stack" class="text-mint underline">where I use each tool →</a></p>
-		</Window>
-	</div>
+  <section class="about-note" aria-labelledby="about-title">
+    <div class="about-note-art" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none"><path d="M88 153c-5-33 6-51 1-75" stroke="#47684f" stroke-width="4" stroke-linecap="round"/><path d="M88 131c-38-2-41-26-41-26s36-3 41 26m1-23c33-2 39-26 39-26s-35-5-39 26" fill="#73936a"/><g fill="#e9b877">{Array.from({length: 8}, (_, i) => <ellipse cx="90" cy="42" rx="13" ry="28" transform={`rotate(${i * 45} 90 70)`}/>)}</g><circle cx="90" cy="70" r="19" fill="#f8f2d6"/><path d="M83 68v3m14-3v3m-11 7q4 3 8 0" stroke="#6d6242" stroke-width="2" stroke-linecap="round"/></svg><span>always growing</span></div>
+    <div class="about-note-copy"><p class="eyebrow">02 / THE PERSON BEHIND THE PROJECTS</p><h2 id="about-title">Good tech starts<br/>with good people.</h2><p>I'm a Computer Science student at UBC Okanagan, a systems person, and a firm believer in figuring things out by doing.</p><p>From keeping networks running to building with the Girls in Tech community, the people are my favourite part.</p><a href="/about" class="text-link">More about me <span aria-hidden="true">↗</span></a></div>
+  </section>
+  <div class="home-signoff"><span aria-hidden="true">✳</span><p>Thanks for stopping by.<br/><span>Hope you leave with a little more joy than you came with.</span></p><a href="#top">One more flower? ↑</a></div>
 </Layout>
 
-<script>
-	import { animate, splitText, stagger } from 'animejs';
-
-	const title = document.querySelector<HTMLElement>('.hero-title');
-	if (title && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		const { chars } = splitText(title, { chars: true });
-		animate(chars, {
-			translateY: [{ from: '1.5rem', to: '0rem', ease: 'outBounce', duration: 800 }],
-			opacity: { from: 0, to: 1, duration: 300 },
-			delay: stagger(40),
-		});
-	}
-</script>
-
 <style>
-	.hero-title :global(span) {
-		display: inline-block;
-	}
+  .home-hero { position: relative; display: grid; grid-template-columns: 1fr .94fr; align-items: center; gap: 8%; min-height: 740px; padding: 50px 0 110px; }
+  .eyebrow { font-size: 10px; letter-spacing: .11em; font-weight: 600; line-height: 1.6; }
+  .hero-copy .eyebrow { display: flex; align-items: center; font-size: 11px; letter-spacing: .05em; gap: 9px; margin-bottom: 29px; color: var(--muted); }
+  .location-pin { display: inline-flex; width: 12px; height: 16px; }
+  .eyebrow-divider { color: #a6ab9b; margin: 0 4px; }
+  h1 { font-size: clamp(80px, 8.6vw, 116px); line-height: .96; letter-spacing: -.075em; margin-left: -5px; }
+  h1 > span { color: var(--coral); position: relative; }
+  .hello-star { display: inline-block; vertical-align: top; font: 400 .38em/1.5 var(--font-body); margin: 4px 0 0 11px; color: var(--coral); }
+  .hero-description { max-width: 360px; margin-top: 27px; font-size: 17px; line-height: 1.8; color: #596151; }
+  .hero-actions { display: flex; align-items: center; gap: 25px; margin-top: 30px; flex-wrap: wrap; }
+  .pill-button { min-height: 52px; display: inline-flex; align-items: center; gap: 28px; padding: 0 24px; border-radius: 100px; background: #303f34; color: #fffdf8; font-size: 13px; transition: transform .2s, background .2s; }
+  .pill-button:hover { background: #49604e; transform: translateY(-2px); }
+  .pill-button:active { transform: translateY(1px); }
+  .pill-button span { font-size: 20px; }
+  .text-link { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; font-size: 13px; text-decoration: underline; text-decoration-color: #b4b9a9; transition: color .2s; }
+  .text-link:hover { color: var(--coral); text-decoration-color: currentColor; }
+  .hero-footnote { margin-top: 31px; font: 500 17px var(--font-header); color: #757b6c; }
+  .hero-footnote span { font: 18px sans-serif; margin-right: 7px; color: #9b9f8f; }
+  .scroll-note { position: absolute; bottom: 31px; left: 0; display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--muted); font-size: 11px; }
+  .scroll-note > span { font-size: 20px; }
+  .hero-garden { padding-top: 0; }
+  .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 58px 0 32px; border-top: 1px solid var(--line); }
+  .section-heading .eyebrow { color: var(--muted); margin-bottom: 13px; }
+  h2 { font-size: clamp(32px, 4vw, 47px); line-height: 1.14; letter-spacing: -.045em; }
+  .section-heading h2 > span { color: var(--coral); }
+  .project-pair { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; }
+  .home-project { display: block; min-width: 0; }
+  .project-visual { height: 335px; border-radius: 9px; position: relative; overflow: hidden; transition: transform .3s; }
+  .home-project:hover .project-visual { transform: translateY(-2px); }
+  .mesh-visual { background: #dce8e3; }
+  .git-visual { background: #f1dcd4; }
+  .visual-label { position: absolute; left: 24px; top: 23px; font-size: 11px; color: #3f6057; }
+  .mesh-screens { position: absolute; inset: 71px 28px auto; }
+  .mesh-screens img { width: 100%; border: 1px solid #5e8079; border-radius: 3px; box-shadow: 0 10px 18px #31554b12; transition: transform .4s; }
+  .mesh-screens .mesh-draw { width: 78%; margin: 13px 0 0 auto; }
+  .home-project:hover .mesh-screens img { transform: translateY(-3px); }
+  .git-visual > img { width: 82%; position: absolute; top: 90px; left: 9%; mix-blend-mode: multiply; transition: transform .4s; }
+  .home-project:hover .git-visual > img { transform: scale(1.025); }
+  .git-visual .visual-label { color: #805e56; }
+  .git-sticker { position: absolute; bottom: 22px; right: 25px; border: 1px solid #a97765; border-radius: 50%; padding: 13px 22px; font: 500 18px/.95 var(--font-header); color: #825840; background: #f7e4b2; text-align: center; }
+  .git-sticker span { position: absolute; top: 9px; right: 10px; font-family: sans-serif; font-size: 13px; }
+  .project-caption { margin-top: 22px; display: flex; gap: 20px; justify-content: space-between; }
+  .project-category { color: var(--muted); letter-spacing: .09em; font-size: 9px; margin-bottom: 9px; font-weight: 600; }
+  .project-caption h3 { font-size: 28px; letter-spacing: -.04em; }
+  .project-caption p:not(.project-category) { font-size: 13px; line-height: 1.7; margin-top: 8px; color: var(--muted); max-width: 310px; }
+  .project-arrow { display: flex; justify-content: center; align-items: center; border: 1px solid #c3c8b9; width: 39px; height: 39px; border-radius: 100%; flex-shrink: 0; font-size: 20px; margin-top: 15px; transition: background .2s; }
+  .home-project:hover .project-arrow { background: #e8eddf; }
+  .project-tags { font-size: 10px; margin-top: 15px; color: var(--muted); }
+  .project-tags span { margin: 0 5px; color: #b6bcac; }
+  .rabbit-holes { margin-top: 64px; }
+  .rabbit-holes > .eyebrow { color: var(--muted); padding-bottom: 19px; }
+  .rabbit-row { display: grid; grid-template-columns: 25px 1fr 115px 20px; align-items: center; gap: 20px; border-top: 1px solid var(--line); min-height: 108px; transition: background .2s; }
+  .rabbit-row:last-child { border-bottom: 1px solid var(--line); }
+  .rabbit-row:hover { background: #f1f0e6; }
+  .rabbit-number { font: 10px var(--font-mono); color: #777f6c; }
+  .rabbit-row h3 { font-size: 23px; letter-spacing: -.035em; }
+  .rabbit-row p { font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 5px; }
+  .rabbit-category { font-size: 10px; color: var(--muted); }
+  .rabbit-arrow { font-size: 22px; }
+  .about-note { background: #e9eddf; border-radius: 10px; margin-top: 88px; padding: 70px 75px; display: grid; grid-template-columns: .7fr 1fr; align-items: center; gap: 75px; }
+  .about-note-art { max-width: 220px; justify-self: center; text-align: center; }
+  .about-note-art svg { width: 100%; }
+  .about-note-art > span { font: 500 19px var(--font-header); color: #647058; }
+  .about-note .eyebrow { font-size: 9px; color: #526448; margin-bottom: 17px; }
+  .about-note h2 { font-size: clamp(28px, 3.8vw, 43px); }
+  .about-note-copy > p:not(.eyebrow) { font-size: 13px; color: #53624b; line-height: 1.9; margin-top: 18px; }
+  .about-note .text-link { margin-top: 20px; }
+  .home-signoff { display: flex; gap: 18px; align-items: center; margin-top: 44px; color: #61695e; }
+  .home-signoff > span { color: var(--coral); font-size: 34px; }
+  .home-signoff p { font: 500 19px/1.5 var(--font-header); }
+  .home-signoff p > span { font: 12px var(--font-body); }
+  .home-signoff a { margin-left: auto; font-size: 12px; text-decoration: underline; min-height: 44px; display: flex; align-items: center; }
+  [data-enter] { animation: arrive .7s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes arrive { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+  @media (min-width: 1440px) { .home-hero { min-height: 788px; } }
+  @media (max-width: 900px) {
+    .home-hero { gap: 5%; min-height: 650px; padding-top: 35px; }
+    h1 { font-size: 84px; }
+    .hero-description { font-size: 15px; }
+    .hero-actions { gap: 12px; }
+    .pill-button { gap: 15px; padding: 0 18px; }
+    .project-pair { gap: 24px; }
+    .project-visual { height: 275px; }
+    .mesh-screens { inset: 73px 18px auto; }
+    .about-note { padding: 48px 35px; gap: 30px; }
+  }
+  @media (max-width: 640px) {
+    .home-hero { display: flex; flex-direction: column; align-items: stretch; gap: 22px; padding: 44px 0 82px; min-height: auto; }
+    .hero-copy .eyebrow { font-size: 10px; margin-bottom: 24px; }
+    h1 { font-size: clamp(84px, 21vw, 110px); }
+    .hero-description { font-size: 16px; max-width: 330px; margin-top: 22px; }
+    .hero-actions { gap: 22px; margin-top: 23px; }
+    .hero-footnote { margin-top: 22px; font-size: 16px; }
+    .hero-garden { width: 100%; max-width: 450px; align-self: center; }
+    .scroll-note { bottom: 20px; font-size: 11px; }
+    .section-heading { padding: 35px 0 26px; align-items: flex-start; flex-direction: column; gap: 7px; }
+    h2 { font-size: 35px; }
+    .project-pair { grid-template-columns: 1fr; gap: 38px; }
+    .project-visual { height: 300px; }
+    .mesh-screens { inset: 75px 22px auto; }
+    .project-caption h3 { font-size: 27px; }
+    .rabbit-holes { margin-top: 45px; }
+    .rabbit-row { grid-template-columns: 19px 1fr 18px; gap: 12px; min-height: 111px; padding: 16px 0; }
+    .rabbit-row h3 { font-size: 21px; }
+    .rabbit-category { display: none; }
+    .rabbit-row p { font-size: 12px; }
+    .about-note { margin-top: 48px; padding: 32px 25px; grid-template-columns: 1fr; gap: 28px; }
+    .about-note-art { max-width: 150px; }
+    .about-note h2 { font-size: 35px; }
+    .about-note-copy > p:not(.eyebrow) { font-size: 14px; }
+    .home-signoff { gap: 12px; flex-wrap: wrap; }
+    .home-signoff p { font-size: 18px; flex: 1; }
+    .home-signoff p > span { font-size: 11px; display: block; line-height: 1.7; margin-top: 4px; }
+    .home-signoff a { margin-left: 44px; }
+  }
 </style>
